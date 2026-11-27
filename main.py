@@ -35,6 +35,13 @@ def main():
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8", newline="\n") as handle:
         handle.write(line + "\n")
+    # Read the file back and confirm the gate still holds on disk: the
+    # judge reads this file, so a silent short write must fail loudly here.
+    with open(path, "r", encoding="utf-8") as handle:
+        written = handle.read()
+    if written != line + "\n":
+        raise ValueError("entry.txt on disk does not match the validated line")
+    validate_line(written.rstrip("\n"))
 
 
 if __name__ == "__main__":
